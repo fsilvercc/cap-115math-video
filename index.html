@@ -143,12 +143,16 @@ img{display:block;max-width:100%}
 <style>
 footer{background:var(--band);color:#d9d8f4;padding:30px 0;font-size:15px}
 footer b{color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+.vcw{display:flex;justify-content:center;margin-top:20px}
+.vc{display:inline-flex;border-radius:8px;overflow:hidden;font-size:17px;font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 2px 8px #0004}
+.vc span{padding:9px 14px}.vl{background:linear-gradient(#5d6476,#474d5e);color:#fff}.vv{background:#c0452f;color:#fff;font-variant-numeric:tabular-nums}
 </style>
 <footer>
  <div class="wrap">
   <div><b>116 年國中教育會考：5 月 15、16 日</b></div>
   <div>影片製作：桃園市政府國民教育地方輔導團自然科學領域分團 兼任輔導員　過嶺國中 陳國坤</div>
  </div>
+ <div class="vcw"><span class="vc" id="vc" hidden><span class="vl">瀏覽次數（今日 / 累計）</span><span class="vv" id="vcv">… / …</span></span></div>
 </footer>
 
 <script>
@@ -178,6 +182,19 @@ const UNIT={1:1,3:0,5:0,8:0,11:0,20:0,7:1,9:1,10:1,13:1,14:1,17:1,2:2,12:2,15:2,
 const where={};EP.forEach(e=>e.q.forEach(r=>where[r[0]]=e.id));
 const order=[...Array(25)].map((_,i)=>String(i+1)).concat(['非選1','非選2']);
 document.getElementById('qs').innerHTML=order.map(k=>`<a class="q" href="#${where[k]}" style="border-bottom:4px solid ${U[UNIT[k]]}"><b>${k.replace('非選','非')}</b><small>${where[k].toUpperCase()}</small></a>`).join('');
+// 瀏覽計數器（countapi.mileshilliard.com）：同一天同一分頁重新整理不重複計數
+(async()=>{
+ const key='gljh_math_video',d=new Date(),day=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+ let seen=false;try{seen=sessionStorage.getItem(key+'-seen')===day;sessionStorage.setItem(key+'-seen',day)}catch(e){}
+ const api='https://countapi.mileshilliard.com/api/v1/'+(seen?'get':'hit')+'/';
+ const one=k=>fetch(api+k).then(r=>r.ok?r.json():null).then(j=>j&&j.value!=null?+j.value:null);
+ try{
+  const [t,a]=await Promise.all([one(key+'_'+day),one(key)]);
+  if(a==null)return;
+  document.getElementById('vcv').textContent=`${t??0} / ${a}`;
+  document.getElementById('vc').hidden=false;
+ }catch(e){}
+})();
 document.getElementById('list').innerHTML=EP.map((e,i)=>`<article class="ep" id="${e.id}">
  <a class="pic" href="${e.url}" aria-label="在 YouTube 觀看 ${e.id.toUpperCase()}"><img src="thumbs/${e.id}.jpg" alt="" loading="lazy"></a>
  <div><div class="no">${e.id.toUpperCase()}${i==7?'　完結篇':i==8?'　總複習':''}</div><h3>${e.t}</h3>
